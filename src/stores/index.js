@@ -1,0 +1,2 @@
+export { useFavoritesStore } from './favorites'
+
