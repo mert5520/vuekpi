@@ -75,7 +75,7 @@
 
 <script setup>
 import { ref, watch, computed, onBeforeUnmount } from 'vue'
-import tmdbService from '../services/tmdbService'
+import { useTmdbService } from '~/composables/useTmdbService'
 
 const props = defineProps({
   title: {
@@ -100,6 +100,8 @@ const isSearching = ref(false)
 const hasSearched = ref(false)
 const searchError = ref(null)
 let debounceTimeout = null
+
+const tmdbService = useTmdbService()
 
 const shouldShowResults = computed(() => {
   return searchQuery.value.trim().length >= 3 && (isSearching.value || hasSearched.value || searchError.value)

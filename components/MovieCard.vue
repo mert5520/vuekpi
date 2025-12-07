@@ -1,5 +1,8 @@
 <template>
-  <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow cursor-pointer">
+  <NuxtLink 
+    :to="detailUrl"
+    class="block bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow cursor-pointer"
+  >
     <div class="relative">
       <img 
         :src="posterUrl" 
@@ -38,14 +41,13 @@
         {{ releaseDate }}
       </p>
     </div>
-  </div>
+  </NuxtLink>
 </template>
 
 <script setup>
 import { computed } from 'vue'
-import tmdbService from '../services/tmdbService'
-import RatingBadge from './RatingBadge.vue'
-import { useFavoritesStore } from '../stores/favorites'
+import { useTmdbService } from '~/composables/useTmdbService'
+import { useFavoritesStore } from '~/stores/favorites'
 
 const props = defineProps({
   item: {
@@ -59,9 +61,15 @@ const props = defineProps({
 })
 
 const favoritesStore = useFavoritesStore()
+const tmdbService = useTmdbService()
 
 const resolvedMediaType = computed(() => {
   return props.item.media_type || props.mediaType || 'movie'
+})
+
+const detailUrl = computed(() => {
+  const type = resolvedMediaType.value
+  return type === 'tv' ? `/tv-shows/${props.item.id}` : `/movies/${props.item.id}`
 })
 
 const posterUrl = computed(() => {

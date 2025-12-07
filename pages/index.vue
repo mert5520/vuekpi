@@ -11,9 +11,9 @@
           <h2 class="text-3xl font-bold">Trending</h2>
           <div class="flex space-x-1">
             <button
-              @click="setTrendingPeriod('today')"
+              @click="setTrendingPeriod('day')"
               class="px-4 py-2 rounded-full font-semibold transition-all"
-              :class="trendingPeriod === 'today' 
+              :class="trendingPeriod === 'day' 
                 ? 'bg-primary text-white' 
                 : 'bg-gray-200 text-gray-700 hover:bg-gray-300'"
             >
@@ -36,9 +36,10 @@
         </div>
         
         <div v-else class="flex space-x-6 overflow-x-auto pb-4">
-          <div 
+          <NuxtLink
             v-for="item in trendingItems.slice(0, 10)"
             :key="item.id"
+            :to="getDetailUrl(item)"
             class="flex-shrink-0 w-48 group cursor-pointer"
           >
             <div class="relative">
@@ -81,7 +82,7 @@
                 {{ formatDate(item.release_date || item.first_air_date) }}
               </p>
             </div>
-          </div>
+          </NuxtLink>
         </div>
       </section>
     </main>
@@ -90,30 +91,23 @@
 
 <script setup>
 import { ref, onMounted, watch } from 'vue'
-import { useRouter } from 'vue-router'
-import LayoutHeader from '../components/LayoutHeader.vue'
-import SearchHero from '../components/SearchHero.vue'
-import RatingBadge from '../components/RatingBadge.vue'
-import tmdbService from '../services/tmdbService'
-import { useFavoritesStore } from '../stores/favorites'
+import { useTmdbService } from '~/composables/useTmdbService'
+import { useFavoritesStore } from '~/stores/favorites'
 
-const router = useRouter()
 const loading = ref(false)
 const trendingItems = ref([])
-const trendingPeriod = ref('today')
+const trendingPeriod = ref('day')
 const favoritesStore = useFavoritesStore()
+const tmdbService = useTmdbService()
 
 const fetchTrendingData = async () => {
   loading.value = true
   
   try {
     const response = await tmdbService.search.trending(trendingPeriod.value)
-    console.log('API Response:', response.data)
     trendingItems.value = response.data.results
-    console.log('Trending Items:', trendingItems.value)
   } catch (error) {
     console.error('Veri çekme hatası:', error)
-    // Fallback: Popular movies
     const fallbackResponse = await tmdbService.movies.getPopular()
     trendingItems.value = fallbackResponse.data.results
   } finally {
@@ -150,7 +144,6 @@ const handleImageError = (event) => {
 }
 
 const handleSearch = (query) => {
-  console.log('Arama yapılıyor:', query)
 }
 
 const resolveMediaType = (item) => {
@@ -167,6 +160,11 @@ const toggleFavorite = (item) => {
 
 const isItemFavorited = (item) => {
   return favoritesStore.isFavorite(item.id, resolveMediaType(item))
+}
+
+const getDetailUrl = (item) => {
+  const mediaType = resolveMediaType(item)
+  return mediaType === 'tv' ? `/tv-shows/${item.id}` : `/movies/${item.id}`
 }
 
 watch(trendingPeriod, () => {
